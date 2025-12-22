@@ -419,3 +419,78 @@
     display: none;
   }
 }
+
+/* Social share buttons styling */
+.shareButtonsContainer {
+  padding: 16px;
+}
+
+.shareButtonsText {
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.75);
+  margin: 0 0 12px 0;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.shareButtonsGrid {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.shareBtn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 3px solid rgba(0, 0, 0, 0.85);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+}
+
+.shareBtn:hover {
+  filter: brightness(1.05);
+}
+
+.shareBtn:active {
+  transform: translateY(1px);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.85);
+}
+
+.shareBtnTwitter {
+  background: #1da1f2;
+}
+
+.shareBtnFacebook {
+  background: #4267b2;
+}
+
+.shareBtnWhatsapp {
+  background: #25d366;
+}
+
+.shareBtnCopy {
+  background: #666;
+}
+
+.shareCTA {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  width: 100%;
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .shareButtonsGrid {
+    flex-direction: column;
+  }
+  
+  .shareBtn {
+    width: 100%;
+  }
+}
