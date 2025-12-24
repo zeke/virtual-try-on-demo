@@ -70,7 +70,7 @@ img {
   padding: 14px 0 14px;
   text-align: left;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
   gap: 12px;
 }
 
@@ -556,5 +556,59 @@ img {
   
   .shareBtn {
     width: 100%;
+  }
+}
+
+/* Footer styling */
+.appFooter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  border-radius: 14px;
+  border: 3px solid rgba(0, 0, 0, 0.85);
+  background: rgba(255, 255, 255, 0.10);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85);
+  flex: 0 0 auto;
+}
+
+.footerLinks {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.footerLink {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  text-decoration: none;
+  transition: color 0.12s ease, transform 0.12s ease;
+}
+
+.footerLink:hover {
+  color: rgba(255, 232, 0, 0.95);
+  transform: translateY(-1px);
+}
+
+.footerDivider {
+  color: rgba(255, 255, 255, 0.4);
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .appFooter {
+    padding: 10px;
+  }
+  
+  .footerLinks {
+    gap: 8px;
+    font-size: 12px;
+  }
+  
+  .footerLink {
+    font-size: 12px;
   }
 }
