@@ -1,62 +1,67 @@
-import { createFileRoute, redirect, Link } from '@tanstack/react-router'
-import { AppLayout } from '../components/AppLayout'
-import { PageHeader } from '../components/PageHeader'
-import { useMetaTags } from '../hooks/useMetaTags'
+import { createFileRoute, redirect, Link } from "@tanstack/react-router";
+import { AppLayout } from "../components/AppLayout";
+import { PageHeader } from "../components/PageHeader";
+import { fetchShareData } from "@/server/share";
 
 // Types
 type ShareData = {
-  modelKey: string
-  modelTitle: string
-  resultUrl: string
-  createdAt: string
-  personImageUrl: string
-  outfitImageUrl: string
-  resultImageUrl: string
-}
+  modelKey: string;
+  modelTitle: string;
+  resultUrl: string;
+  createdAt: string;
+  personImageUrl: string;
+  outfitImageUrl: string;
+  resultImageUrl: string;
+};
 
 type ShareLoaderData = ShareData & {
-  shareId: string
-}
+  shareId: string;
+};
 
 // Route definition
-export const Route = createFileRoute('/share/$shareId')({
+export const Route = createFileRoute("/share/$shareId")({
   loader: async ({ params }: { params: { shareId: string } }) => {
-    const response = await fetch(`/api/share/${params.shareId}`)
-    
-    if (!response.ok) {
-      // Redirect to home if share not found
-      throw redirect({ to: '/' })
+    const data = await fetchShareData({ data: params.shareId });
+
+    if (!data) {
+      throw redirect({ to: "/" });
     }
+
+    return { ...data, shareId: params.shareId } as ShareLoaderData;
+  },
+
+  head: ({ loaderData }) => {
+    if (!loaderData) return { meta: [] };
     
-    const data = await response.json() as ShareData
-    return { ...data, shareId: params.shareId } as ShareLoaderData
+    const title = "I just tried on this outfit using AI! 🎅 Try it yourself!";
+    const description = "See how I look in this outfit using AI-powered virtual try-on.";
+    
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        
+        // Open Graph tags for rich social media previews
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:image", content: loaderData.resultImageUrl },
+        { property: "og:type", content: "website" },
+        
+        // Twitter Card tags for Twitter/X previews
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: loaderData.resultImageUrl },
+      ],
+    };
   },
 
   component: ShareRoute,
-})
+});
 
 // Main component
 function ShareRoute() {
-  const data = Route.useLoaderData() as ShareLoaderData
-
-  // Set meta tags dynamically using custom hook
-  const shareUrl = `${window.location.origin}/share/${data.shareId}`
-  const title = 'I just tried on this outfit using AI! 🎅 Try it yourself!'
-  const description = 'See how I look in this outfit using AI-powered virtual try-on.'
-
-  useMetaTags({
-    title,
-    description,
-    ogTitle: title,
-    ogDescription: description,
-    ogImage: data.resultImageUrl,
-    ogUrl: shareUrl,
-    ogType: 'website',
-    twitterCard: 'summary_large_image',
-    twitterTitle: title,
-    twitterDescription: description,
-    twitterImage: data.resultImageUrl,
-  })
+  const data = Route.useLoaderData() as ShareLoaderData;
 
   return (
     <AppLayout>
@@ -111,7 +116,10 @@ function ShareRoute() {
                 <div className="resultTitle">{data.modelTitle}</div>
                 <div className="resultCaption">AI-powered virtual try-on</div>
               </div>
-              <div className="statusPill status_success" aria-label="Status: success">
+              <div
+                className="statusPill status_success"
+                aria-label="Status: success"
+              >
                 success
               </div>
             </div>
@@ -142,5 +150,5 @@ function ShareRoute() {
         </section>
       </main>
     </AppLayout>
-  )
+  );
 }

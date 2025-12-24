@@ -5,7 +5,7 @@ interface SocialShareButtonsProps {
 
 export function SocialShareButtons({ 
   shareId, 
-  shareText = 'I just tried on this outfit using AI! 🎅 Try it yourself!' 
+  shareText = 'I just got my AI-generated ugly Christmas jumper! 🎅🎄 Can you handle this festive chaos? #UglyJumperAI' 
 }: SocialShareButtonsProps) {
   const shareUrl = `${window.location.origin}/share/${shareId}`
 

@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppLayout } from "../components/AppLayout";
 import { PageHeader } from "../components/PageHeader";
+import { hc } from "hono/client";
+import { AppType } from "./api.$";
+import { fetchGenerationCount } from "@/server/generationCount";
+import { validateImageFile } from "@/utils/validation";
 
 type GenerationData = {
   count: number;
@@ -12,12 +16,11 @@ type GenerationData = {
 export const Route = createFileRoute("/")({
   loader: async () => {
     try {
-      const response = await fetch("/api/generation-count");
-      if (response.ok) {
-        const data = (await response.json()) as GenerationData;
-        return data;
+      const response = (await fetchGenerationCount()) as GenerationData;
+      if (!response) {
+        return { count: 0, limit: 75, limitReached: false };
       }
-      return { count: 0, limit: 75, limitReached: false };
+      return response;
     } catch (e) {
       console.error("Failed to fetch generation count:", e);
       return { count: 0, limit: 75, limitReached: false };
@@ -53,7 +56,8 @@ function App() {
   const [limitReached, setLimitReached] = useState<boolean>(
     generationData.limitReached
   );
-  const [generationCount, setGenerationCount] = useState<number>(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_generationCount, setGenerationCount] = useState<number>(
     generationData.count
   );
 
@@ -81,6 +85,8 @@ function App() {
     loadDefaultDress();
   }, []);
 
+  const client = hc<AppType>("/");
+
   async function runModel(pDataUrl: string, oDataUrl: string) {
     setResult({ status: "loading" });
 
@@ -94,10 +100,8 @@ function App() {
         payload.userApiKey = userApiKey;
       }
 
-      const res = await fetch(`/api/ai/tryon/seedream`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
+      const res = await client.api.ai.tryon.seedream.$post({
+        json: payload,
       });
 
       if (!res.ok) {
@@ -156,16 +160,14 @@ function App() {
     setResult({ ...result, isSharing: true });
 
     try {
-      const response = await fetch("/api/share", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
+      const response = await client.api.share.$post({
+        json: {
           modelKey: "seedream",
           modelTitle: "Seedream 4.5",
           resultUrl: result.outputUrl,
           personImage: personDataUrl,
           outfitImage: outfitDataUrl,
-        }),
+        },
       });
 
       if (!response.ok) throw new Error("Failed to create share");
@@ -280,8 +282,21 @@ function App() {
               <input
                 className="fileInput"
                 type="file"
-                accept="image/*"
-                onChange={(e) => setPersonFile(e.target.files?.[0] ?? null)}
+                accept="image/jpeg,image/jpg,image/png,image/webp"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const validation = validateImageFile(file);
+                    if (!validation.valid) {
+                      setResult({ status: "error", error: validation.error });
+                      e.target.value = "";
+                      return;
+                    }
+                    setPersonFile(file);
+                  } else {
+                    setPersonFile(null);
+                  }
+                }}
               />
               {personPreview ? (
                 <img
